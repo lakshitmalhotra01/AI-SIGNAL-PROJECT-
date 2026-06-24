@@ -1,6 +1,6 @@
 {
-  "run_id": "eval_1782062929",
-  "timestamp": "2026-06-21 22:58:50",
+  "run_id": "eval_1782304400",
+  "timestamp": "2026-06-24 18:03:20",
   "total_prompts": 20,
   "success_count": 20,
   "success_rate": 100.0,
@@ -12,7 +12,7 @@
       "category": "real_world",
       "prompt": "Build a CRM with login, contacts, dashboard, role-based access, and premium plan with payments. Admins can see analytics.",
       "success": true,
-      "latency": 0.01,
+      "latency": 0.02,
       "repairs": 0,
       "estimated_cost": 0.000298,
       "failure_message": null
@@ -22,7 +22,7 @@
       "category": "real_world",
       "prompt": "Build an e-commerce storefront with products, shopping cart, checkout form, order history, and guest vs customer accounts.",
       "success": true,
-      "latency": 0.01,
+      "latency": 0.02,
       "repairs": 0,
       "estimated_cost": 0.000298,
       "failure_message": null
@@ -32,7 +32,7 @@
       "category": "real_world",
       "prompt": "Build a hotel booking system where users search rooms, check availability, book rooms, and owners manage room listings.",
       "success": true,
-      "latency": 0.01,
+      "latency": 0.02,
       "repairs": 0,
       "estimated_cost": 0.000297,
       "failure_message": null
@@ -42,7 +42,7 @@
       "category": "real_world",
       "prompt": "Build a blog platform where writers create articles, users add comments and likes, and admins approve published content.",
       "success": true,
-      "latency": 0.01,
+      "latency": 0.02,
       "repairs": 0,
       "estimated_cost": 0.000298,
       "failure_message": null
@@ -92,7 +92,7 @@
       "category": "real_world",
       "prompt": "Personal finance expense tracker. Users input expenses by category, view monthly charts, and set budget limits.",
       "success": true,
-      "latency": 0.01,
+      "latency": 0.02,
       "repairs": 0,
       "estimated_cost": 0.000297,
       "failure_message": null
@@ -102,7 +102,7 @@
       "category": "real_world",
       "prompt": "Multi-tenant SaaS dashboard. Tenant admins view billing status, invite members, and configure integrations.",
       "success": true,
-      "latency": 0.01,
+      "latency": 0.02,
       "repairs": 0,
       "estimated_cost": 0.000296,
       "failure_message": null
@@ -112,7 +112,7 @@
       "category": "edge_case",
       "prompt": "build me an app",
       "success": true,
-      "latency": 0.01,
+      "latency": 0.02,
       "repairs": 0,
       "estimated_cost": 0.000288,
       "failure_message": null
@@ -132,7 +132,7 @@
       "category": "edge_case",
       "prompt": "simple task tracker",
       "success": true,
-      "latency": 0.01,
+      "latency": 0.02,
       "repairs": 0,
       "estimated_cost": 0.000288,
       "failure_message": null
