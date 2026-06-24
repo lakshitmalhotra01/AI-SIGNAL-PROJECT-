@@ -1,0 +1,211 @@
+{
+  "run_id": "eval_1782062929",
+  "timestamp": "2026-06-21 22:58:50",
+  "total_prompts": 20,
+  "success_count": 20,
+  "success_rate": 100.0,
+  "avg_latency": 0.01,
+  "total_cost": 0.0059,
+  "details": [
+    {
+      "prompt_id": "real-1",
+      "category": "real_world",
+      "prompt": "Build a CRM with login, contacts, dashboard, role-based access, and premium plan with payments. Admins can see analytics.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000298,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "real-2",
+      "category": "real_world",
+      "prompt": "Build an e-commerce storefront with products, shopping cart, checkout form, order history, and guest vs customer accounts.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000298,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "real-3",
+      "category": "real_world",
+      "prompt": "Build a hotel booking system where users search rooms, check availability, book rooms, and owners manage room listings.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000297,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "real-4",
+      "category": "real_world",
+      "prompt": "Build a blog platform where writers create articles, users add comments and likes, and admins approve published content.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000298,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "real-5",
+      "category": "real_world",
+      "prompt": "Warehouse inventory tracker. Staff scans items in/out. Managers view stock level alerts and manage supplier directories.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000298,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "real-6",
+      "category": "real_world",
+      "prompt": "IT support desk. Employees file tickets. Agents assign, update status, and resolve them. Managers view SLA metrics.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000297,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "real-7",
+      "category": "real_world",
+      "prompt": "Microblogging site. Users follow others, post 280-character status updates, upload profile, and view timeline feed.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000297,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "real-8",
+      "category": "real_world",
+      "prompt": "Learning platform (LMS). Teachers create courses and lessons. Students enroll, view lessons, and submit quiz scores.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000297,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "real-9",
+      "category": "real_world",
+      "prompt": "Personal finance expense tracker. Users input expenses by category, view monthly charts, and set budget limits.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000297,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "real-10",
+      "category": "real_world",
+      "prompt": "Multi-tenant SaaS dashboard. Tenant admins view billing status, invite members, and configure integrations.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000296,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "edge-1",
+      "category": "edge_case",
+      "prompt": "build me an app",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000288,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "edge-2",
+      "category": "edge_case",
+      "prompt": "a website for my store",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000288,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "edge-3",
+      "category": "edge_case",
+      "prompt": "simple task tracker",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000288,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "edge-4",
+      "category": "edge_case",
+      "prompt": "Free app but gate everything behind premium payments. Anyone can view all content but only premium can see it.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000297,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "edge-5",
+      "category": "edge_case",
+      "prompt": "Create a dashboard where admin can modify invoices, but admin is denied access to invoices page.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000295,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "edge-6",
+      "category": "edge_case",
+      "prompt": "Create a blog where comments can be posted, but explicitly guarantee there is no comment entity or DB table.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000296,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "edge-7",
+      "category": "edge_case",
+      "prompt": "CRM contacts system. Admins have access to edit but we don't specify any auth structure, logins, or roles.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000296,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "edge-8",
+      "category": "edge_case",
+      "prompt": "E-commerce dashboard that views orders. DB schema must not define any orders table.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000294,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "edge-9",
+      "category": "edge_case",
+      "prompt": "User dashboard showing task list, but database has no task columns defined.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000293,
+      "failure_message": null
+    },
+    {
+      "prompt_id": "edge-10",
+      "category": "edge_case",
+      "prompt": "Only premium users can view analytics, but standard users are required to view the analytics dashboard.",
+      "success": true,
+      "latency": 0.01,
+      "repairs": 0,
+      "estimated_cost": 0.000296,
+      "failure_message": null
+    }
+  ]
+}

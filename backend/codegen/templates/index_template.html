@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{APP_NAME}}</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/lucide/0.294.0/umd/lucide.min.js"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel compiler -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.22.20/babel.min.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const UISchema = {{UI_SCHEMA}};
+        const AuthSchema = {{AUTH_SCHEMA}};
+
+        function App() {
+            const [currentRole, setCurrentRole] = useState(AuthSchema.roles[0]?.name || "User");
+            const [currentPage, setCurrentPage] = useState(UISchema.pages[0]?.route || "/");
+            const [dbData, setDbData] = useState({});
+            const [formInputs, setFormInputs] = useState({});
+            const [errorMsg, setErrorMsg] = useState(null);
+            const [successMsg, setSuccessMsg] = useState(null);
+
+            // Fetch table data for dynamic UI tables
+            const fetchTableData = async (endpoint, pageRoute) => {
+                if (!endpoint) return;
+                try {
+                    const res = await fetch(endpoint, {
+                        headers: { "X-User-Role": currentRole }
+                    });
+                    if (res.status === 403) {
+                        setDbData(prev => ({ ...prev, [endpoint]: [] }));
+                        return;
+                    }
+                    if (!res.ok) throw new Error("Failed to fetch data");
+                    const data = await res.json();
+                    setDbData(prev => ({ ...prev, [endpoint]: data }));
+                } catch (err) {
+                    console.error("Fetch table error:", err);
+                }
+            };
+
+            // Re-fetch data when current page or current role changes
+            useEffect(() => {
+                const page = UISchema.pages.find(p => p.route === currentPage);
+                if (page) {
+                    page.components.forEach(comp => {
+                        if (comp.type === "table" && comp.api_call) {
+                            fetchTableData(comp.api_call);
+                        }
+                    });
+                }
+            }, [currentPage, currentRole]);
+
+            const handleNavigate = (route) => {
+                setErrorMsg(null);
+                setSuccessMsg(null);
+                
+                // Gate check in frontend routing
+                const targetPage = UISchema.pages.find(p => p.route === route);
+                if (targetPage && targetPage.required_roles.length > 0 && !targetPage.required_roles.includes(currentRole)) {
+                    setErrorMsg(`Access Denied: Page '${targetPage.name}' is restricted to roles: ${targetPage.required_roles.join(", ")}.`);
+                    return;
+                }
+                setCurrentPage(route);
+            };
+
+            const handleFormSubmit = async (e, comp, apiEndpoint) => {
+                e.preventDefault();
+                setErrorMsg(null);
+                setSuccessMsg(null);
+
+                const method = comp.api_method || "POST";
+                const payload = formInputs[comp.id] || {};
+
+                try {
+                    const res = await fetch(apiEndpoint, {
+                        method: method,
+                        headers: {
+                            "Content-Type": "application/json",
+                            "X-User-Role": currentRole
+                        },
+                        body: JSON.stringify(payload)
+                    });
+                    
+                    if (!res.ok) {
+                        const errData = await res.json().catch(() => ({}));
+                        throw new Error(errData.detail || `Server error: ${res.status}`);
+                    }
+                    
+                    setSuccessMsg(`Successfully submitted form data!`);
+                    setFormInputs(prev => ({ ...prev, [comp.id]: {} })); // Clear form
+                    
+                    // Refresh tables on the same page
+                    const page = UISchema.pages.find(p => p.route === currentPage);
+                    page.components.forEach(c => {
+                        if (c.type === "table" && c.api_call) {
+                            fetchTableData(c.api_call);
+                        }
+                    });
+                } catch (err) {
+                    setErrorMsg(err.message);
+                }
+            };
+
+            const handleDeleteItem = async (apiCall, itemId) => {
+                setErrorMsg(null);
+                setSuccessMsg(null);
+                
+                // Formulate delete endpoint path e.g. /api/contacts/{id} -> /api/contacts/3
+                const deleteEndpoint = apiCall.includes("/{id}") 
+                    ? apiCall.replace("/{id}", `/${itemId}`)
+                    : `${apiCall}/${itemId}`;
+
+                try {
+                    const res = await fetch(deleteEndpoint, {
+                        method: "DELETE",
+                        headers: { "X-User-Role": currentRole }
+                    });
+                    if (!res.ok) {
+                        const errData = await res.json().catch(() => ({}));
+                        throw new Error(errData.detail || `Delete error: ${res.status}`);
+                    }
+                    setSuccessMsg("Item deleted successfully.");
+                    fetchTableData(apiCall);
+                } catch (err) {
+                    setErrorMsg(err.message);
+                }
+            };
+
+            const handleFormChange = (compId, field, value) => {
+                setFormInputs(prev => ({
+                    ...prev,
+                    [compId]: {
+                        ...(prev[compId] || {}),
+                        [field]: value
+                    }
+                }));
+            };
+
+            const activePage = UISchema.pages.find(p => p.route === currentPage) || UISchema.pages[0];
+
+            return (
+                <div class="flex flex-col min-h-screen bg-slate-900 text-slate-100">
+                    {/* Top navigation header */}
+                    <header class="bg-slate-950 border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+                        <div class="flex items-center space-x-3">
+                            <div class="p-2 bg-indigo-600 rounded-lg text-white font-bold">App</div>
+                            <span class="font-bold text-lg">{{APP_NAME}}</span>
+                        </div>
+                        <nav class="flex items-center space-x-4">
+                            {UISchema.pages.map(p => (
+                                <button 
+                                    key={p.route} 
+                                    onClick={() => handleNavigate(p.route)}
+                                    class={`px-3 py-2 rounded-md font-medium text-sm transition-all ${
+                                        currentPage === p.route 
+                                            ? "bg-indigo-600/20 text-indigo-400 border border-indigo-500/30" 
+                                            : "text-slate-300 hover:text-white"
+                                    }`}
+                                >
+                                    {p.name}
+                                </button>
+                            ))}
+                        </nav>
+                        
+                        {/* Simulation Role Selector */}
+                        <div class="flex items-center space-x-3 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg">
+                            <span class="text-xs text-slate-400 font-mono">Role:</span>
+                            <select 
+                                value={currentRole} 
+                                onChange={(e) => {
+                                    setCurrentRole(e.target.value);
+                                    setErrorMsg(null);
+                                    setSuccessMsg(null);
+                                    // Check page permissions after role swap
+                                    const page = UISchema.pages.find(p => p.route === currentPage);
+                                    if (page && page.required_roles.length > 0 && !page.required_roles.includes(e.target.value)) {
+                                        setErrorMsg(`Access Denied: Current page is restricted to: ${page.required_roles.join(", ")}.`);
+                                    }
+                                }} 
+                                class="bg-transparent text-sm font-semibold text-indigo-400 outline-none cursor-pointer"
+                            >
+                                {AuthSchema.roles.map(r => (
+                                    <option class="bg-slate-950 text-slate-200" key={r.name} value={r.name}>{r.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                    </header>
+
+                    {/* Messages alert layer */}
+                    <div class="max-w-7xl w-full mx-auto px-6 mt-4">
+                        {errorMsg && (
+                            <div class="bg-red-950/40 border border-red-500/50 p-4 rounded-lg flex items-center space-x-3 text-red-400">
+                                <span class="font-semibold">⚠️</span>
+                                <div>{errorMsg}</div>
+                            </div>
+                        )}
+                        {successMsg && (
+                            <div class="bg-green-950/40 border border-green-500/50 p-4 rounded-lg flex items-center space-x-3 text-green-400">
+                                <span class="font-semibold">✅</span>
+                                <div>{successMsg}</div>
+                            </div>
+                        )}
+                    </div>
+
+                    {/* Main view container */}
+                    <main class="flex-grow max-w-7xl w-full mx-auto px-6 py-8">
+                        {(!activePage || (activePage.required_roles.length > 0 && !activePage.required_roles.includes(currentRole))) ? (
+                            <div class="bg-slate-950/50 border border-slate-800 p-12 text-center rounded-xl max-w-md mx-auto mt-12">
+                                <span class="text-4xl">🔒</span>
+                                <h3 class="text-xl font-bold mt-4">Page Restricted</h3>
+                                <p class="text-slate-400 text-sm mt-2">
+                                    You do not have access to view this page as a <strong>{currentRole}</strong>. 
+                                    Switch your role in the navbar.
+                                </p>
+                            </div>
+                        ) : (
+                            <div class="grid grid-cols-1 gap-6">
+                                <div class="flex flex-col mb-4">
+                                    <h1 class="text-3xl font-extrabold tracking-tight text-white">{activePage.name}</h1>
+                                    <p class="text-slate-400 text-sm mt-1">Gated to roles: {activePage.required_roles.join(", ") || "Public"}</p>
+                                </div>
+
+                                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    {/* Render stats cards first */}
+                                    {activePage.components.filter(c => c.type === "stats_card").map(comp => (
+                                        <div key={comp.id} class="bg-slate-950 border border-slate-800 p-6 rounded-xl shadow-lg">
+                                            <h4 class="text-sm font-semibold text-slate-400 uppercase tracking-wider">{comp.title}</h4>
+                                            <div class="text-3xl font-bold mt-2 text-indigo-400">
+                                                {comp.props.value || "100"}
+                                            </div>
+                                            <p class="text-xs text-slate-500 mt-1">{comp.props.description || "Active items count"}</p>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                                    {/* Left Area (usually Tables) */}
+                                    <div class="lg:col-span-8 flex flex-col gap-6">
+                                        {activePage.components.filter(c => c.type === "table").map(comp => {
+                                            const items = dbData[comp.api_call] || [];
+                                            const headers = comp.props.headers || ["ID"];
+                                            const fields = comp.props.fields || ["id"];
+                                            
+                                            return (
+                                                <div key={comp.id} class="bg-slate-950 border border-slate-800 rounded-xl overflow-hidden shadow-lg">
+                                                    <div class="px-6 py-4 border-b border-slate-800 flex justify-between items-center">
+                                                        <h3 class="font-bold text-lg">{comp.title}</h3>
+                                                        <button 
+                                                            onClick={() => fetchTableData(comp.api_call)}
+                                                            class="text-xs bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-lg hover:bg-slate-800 transition"
+                                                        >
+                                                            Refresh
+                                                        </button>
+                                                    </div>
+                                                    <div class="overflow-x-auto">
+                                                        <table class="w-full text-left border-collapse">
+                                                            <thead>
+                                                                <tr class="bg-slate-900 border-b border-slate-800 text-slate-400 text-xs uppercase font-semibold">
+                                                                    {headers.map(h => (
+                                                                        <th key={h} class="px-6 py-3">{h}</th>
+                                                                    ))}
+                                                                    <th class="px-6 py-3 text-right">Actions</th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody class="divide-y divide-slate-800 text-sm">
+                                                                {items.length === 0 ? (
+                                                                    <tr>
+                                                                        <td colSpan={headers.length + 1} class="px-6 py-8 text-center text-slate-500">
+                                                                            No records found. Click add new or refresh.
+                                                                        </td>
+                                                                    </tr>
+                                                                ) : (
+                                                                    items.map(item => (
+                                                                        <tr key={item.id} class="hover:bg-slate-900/40">
+                                                                            {fields.map(f => (
+                                                                                <td key={f} class="px-6 py-4 font-medium">
+                                                                                    {String(item[f] !== undefined ? item[f] : "")}
+                                                                                </td>
+                                                                            ))}
+                                                                            <td class="px-6 py-4 text-right">
+                                                                                <button 
+                                                                                    onClick={() => handleDeleteItem(comp.api_call, item.id)}
+                                                                                    class="text-xs bg-red-950/20 border border-red-500/20 hover:border-red-500/60 text-red-400 px-2.5 py-1 rounded-md transition"
+                                                                                >
+                                                                                    Delete
+                                                                                </button>
+                                                                            </td>
+                                                                        </tr>
+                                                                    ))
+                                                                )}
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+                                            );
+                                        })}
+
+                                        {/* Chart representations */}
+                                        {activePage.components.filter(c => c.type === "chart").map(comp => (
+                                            <div key={comp.id} class="bg-slate-950 border border-slate-800 p-6 rounded-xl shadow-lg">
+                                                <h3 class="font-bold text-lg border-b border-slate-800 pb-3 mb-4">{comp.title}</h3>
+                                                <div class="h-48 flex items-end justify-between px-10 pt-4 bg-slate-900/50 rounded-lg">
+                                                    <div class="w-12 bg-indigo-600 rounded-t h-2/3"></div>
+                                                    <div class="w-12 bg-indigo-600 rounded-t h-4/5"></div>
+                                                    <div class="w-12 bg-indigo-600 rounded-t h-1/2"></div>
+                                                    <div class="w-12 bg-indigo-600 rounded-t h-3/4"></div>
+                                                </div>
+                                                <div class="flex justify-between px-10 text-xs text-slate-500 mt-2">
+                                                    <span>Q1</span>
+                                                    <span>Q2</span>
+                                                    <span>Q3</span>
+                                                    <span>Q4</span>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+
+                                    {/* Right Area (usually forms) */}
+                                    <div class="lg:col-span-4 flex flex-col gap-6">
+                                        {activePage.components.filter(c => c.type === "form").map(comp => {
+                                            const fields = comp.props.fields || [];
+                                            return (
+                                                <div key={comp.id} class="bg-slate-950 border border-slate-800 p-6 rounded-xl shadow-lg">
+                                                    <h3 class="font-bold text-lg border-b border-slate-800 pb-3 mb-4">{comp.title}</h3>
+                                                    <form onSubmit={(e) => handleFormSubmit(e, comp, comp.api_call)} class="space-y-4">
+                                                        {fields.map(f => (
+                                                            <div key={f.name} class="flex flex-col space-y-1.5">
+                                                                <label class="text-xs font-semibold text-slate-400 uppercase tracking-wider">{f.label || f.name}</label>
+                                                                <input 
+                                                                    type={f.type === "boolean" ? "checkbox" : f.type === "integer" ? "number" : "text"}
+                                                                    required={f.required}
+                                                                    placeholder={`Enter ${f.label || f.name}`}
+                                                                    value={formInputs[comp.id]?.[f.name] || ""}
+                                                                    onChange={(e) => handleFormChange(comp.id, f.name, e.target.value)}
+                                                                    class="bg-slate-900 border border-slate-800 px-3.5 py-2 rounded-lg text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition"
+                                                                />
+                                                            </div>
+                                                        ))}
+                                                        <button 
+                                                            type="submit"
+                                                            class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-medium py-2 rounded-lg text-sm transition"
+                                                        >
+                                                            Submit
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            );
+                                        })}
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    <footer class="bg-slate-950 border-t border-slate-800 text-center py-4 text-xs text-slate-500">
+                        Compile execution sandbox environment. Database: SQLite (local).
+                    </footer>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(<App />);
+    </script>
+</body>
+</html>
